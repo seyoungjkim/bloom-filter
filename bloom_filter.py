@@ -19,7 +19,7 @@ class BloomFilter:
     # Generate the bit positions through hashing.
     def _calculate_hashed_bits(self, value: str) -> list[int]:
         encoded_value = value.encode("utf-8")
-        h1, h2 = mmh3.hash64(encoded_value, self.hash_seed, False)
+        h1, h2 = mmh3.hash64(encoded_value, seed=self.hash_seed, signed=False)
 
         # See Kirsch-Mitzenmacher method: https://www.eecs.harvard.edu/~michaelm/postscripts/tr-02-05.pdf
         # To generate the i-th hash, we can combine 2 hashes:

@@ -50,7 +50,7 @@ class TestBloomFilterContains:
         assert bf.contains("hello")
 
     def test_does_not_contain_absent_item(self):
-        bf = BloomFilter(1000, 0.00001) # this test is technically flaky but has 0.001% chance of failing
+        bf = BloomFilter(1000, 0.00001) # this test is technically flaky but has <0.001% chance of failing
         bf.add("hello")
         assert bf.contains("hello")
         assert not bf.contains("world")

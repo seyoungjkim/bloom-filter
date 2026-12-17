@@ -20,3 +20,5 @@ If I had more time, I would:
 - Test on real-world datasets
 - See how I might implement memory usage benchmarking
 - Compare the performance of different hashing functions
+- Be able to pass in false positive rate, capacity etc. as command-line arguments
+- Add helper for add/contains in dedupe function
