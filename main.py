@@ -38,9 +38,13 @@ def generate_file(path: str, num_unique: int, num_lines: int) -> None:
             f.write(random.choice(words) + "\n")
 
 
-def benchmark(label: str, gen_fn, log) -> int:
+def benchmark(label: str, gen_fn, log, output_path: str) -> int:
     start = time.perf_counter()
-    count = sum(1 for _ in gen_fn())
+    count = 0
+    with open(output_path, "w") as out:
+        for item in gen_fn():
+            out.write(item + "\n")
+            count += 1
     elapsed = time.perf_counter() - start
     tee(f"{label}: {count} unique items in {elapsed:.4f}s", log)
     return count
@@ -66,14 +70,16 @@ if __name__ == "__main__":
         generate_file(DATA_FILE, NUM_UNIQUE, NUM_LINES)
         tee("Done.\n", log)
 
-        set_count = benchmark("Set (ground truth)", lambda: dedupe_with_set(DATA_FILE), log)
+        set_count = benchmark("Set (ground truth)", lambda: dedupe_with_set(DATA_FILE), log, f"{RUN_DIR}/deduped_set.txt")
         tee("", log)
 
         for fpr in FALSE_POSITIVE_RATES:
+            fpr_label = f"{fpr:.2%}".replace(".", "_")
             bf_count = benchmark(
-                f"Bloom filter (fpr={fpr:.1%})",
+                f"Bloom filter (fpr={fpr:.2%})",
                 lambda fpr=fpr: dedupe_with_bloom_filter(DATA_FILE, capacity=NUM_LINES, false_positive_rate=fpr),
                 log,
+                f"{RUN_DIR}/deduped_bloom_{fpr_label}.txt",
             )
             false_negatives = set_count - bf_count
             tee(f"  → missed {false_negatives} items ({false_negatives / set_count:.4%} false negatives)\n", log)
